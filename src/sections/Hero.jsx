@@ -217,6 +217,8 @@ export default function Hero() {
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="hero-grid absolute inset-0" />
+        <div className="hero-blob -left-[12vw] -top-[10vw] size-[46vw] max-h-[620px] max-w-[620px] bg-accent/15" />
+        <div className="hero-blob -right-[10vw] top-[18vh] size-[40vw] max-h-[520px] max-w-[520px] bg-signal/10" />
         <div className="absolute -right-[15%] -top-[25%] size-[70vmax] rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--accent)_14%,transparent),transparent_60%)]" />
         <motion.div
           style={{ x: springX, y: springY }}
@@ -233,15 +235,23 @@ export default function Hero() {
 
       <div className="hero-content relative z-10 my-auto grid py-10 lg:grid-cols-12">
         <div className="flex flex-col items-start lg:col-span-7">
-          <p className="hero-badge relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border border-line bg-surface/60 py-1.5 pl-1.5 pr-4 text-[13px] text-muted backdrop-blur-md">
-            <span className="grid size-6 place-items-center rounded-full bg-signal/15">
-              <span className="live-dot" aria-hidden="true" />
-            </span>
-            <span>
-              {profile.role} at <span className="font-medium text-fg">{profile.company}</span>
-            </span>
-            <span className="badge-shine" aria-hidden="true" />
-          </p>
+          <div className="hero-badge flex flex-wrap items-center gap-3">
+            <p className="relative inline-flex items-center gap-2 rounded-[999px_999px_999px_4px] border-[1.5px] border-fg bg-surface px-5 py-2 text-[15px] font-semibold tracking-[-0.01em] text-fg shadow-[4px_4px_0_var(--fg)]">
+              <span className="hero-wave inline-block" aria-hidden="true">
+                👋
+              </span>
+              Hey there, I’m
+            </p>
+            <p className="relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border border-line bg-surface/60 py-1.5 pl-1.5 pr-4 text-[13px] text-muted backdrop-blur-md">
+              <span className="grid size-6 place-items-center rounded-full bg-signal/15">
+                <span className="live-dot" aria-hidden="true" />
+              </span>
+              <span>
+                {profile.role} at <span className="font-medium text-fg">{profile.company}</span>
+              </span>
+              <span className="badge-shine" aria-hidden="true" />
+            </p>
+          </div>
 
           <h1 className="hero-name mt-6 text-[clamp(3rem,7.4vw,7.25rem)] font-semibold leading-[0.95] tracking-[-0.055em] [perspective:900px]">
             Vansh Narula<span className="text-accent">.</span>
@@ -264,11 +274,11 @@ export default function Hero() {
             </p>
           </div>
 
-          <div className="hero-fade mt-9 flex flex-wrap items-center gap-3">
-            <Button href="#work" onClick={toWork} icon={ArrowDown} dir="down">
+          <div className="hero-fade mt-9 inline-flex flex-wrap items-center gap-1.5 rounded-full border border-line bg-surface/40 p-1.5 shadow-[0_20px_40px_-24px_var(--shadow)] backdrop-blur-xl">
+            <Button href="#work" onClick={toWork} icon={ArrowDown} dir="down" magnetic={false}>
               See the work
             </Button>
-            <Button href={profile.resume} download variant="ghost" icon={Download} dir="down">
+            <Button href={profile.resume} download variant="ghost" icon={Download} dir="down" magnetic={false} className="border-transparent!">
               Résumé
             </Button>
           </div>

@@ -1,8 +1,8 @@
 import { useRef } from 'react';
-import { SiDocker, SiExpress, SiFirebase, SiGithub, SiJavascript, SiMongodb, SiNodedotjs, SiRazorpay, SiReact, SiRedis } from 'react-icons/si';
+import { SiDocker, SiExpress, SiFirebase, SiGithub, SiJavascript, SiMongodb, SiNextdotjs, SiNodedotjs, SiRazorpay, SiReact, SiRedis } from 'react-icons/si';
 import { FaAws } from 'react-icons/fa';
-import { TbBrandTwilio } from 'react-icons/tb';
-import { Binary, Braces, Database, ShieldCheck } from 'lucide-react';
+import { TbBrandReactNative, TbBrandTwilio } from 'react-icons/tb';
+import { Binary, Blocks, Braces, CloudCog, Database, ShieldCheck } from 'lucide-react';
 import { gsap, useGSAP, prefersReducedMotion } from '../lib/gsap';
 import { cn } from '../lib/utils';
 import { SectionLabel } from '../components/ui';
@@ -15,10 +15,17 @@ const MERN = [
   { letter: 'N', name: 'Node.js', role: 'Runtime & workers', icon: SiNodedotjs },
 ];
 
+const EXTRA_FRAMEWORKS = [
+  { name: 'Next.js', role: 'Web apps', icon: SiNextdotjs },
+  { name: 'React Native', role: 'Mobile apps', icon: TbBrandReactNative },
+];
+
 const GROUPS = [
   {
     key: 'cloud',
     title: 'Cloud & DevOps',
+    blurb: 'Shipping and hosting',
+    icon: CloudCog,
     className: 'md:col-span-3 lg:col-span-2',
     items: [
       { name: 'AWS EC2', icon: FaAws },
@@ -30,6 +37,8 @@ const GROUPS = [
   {
     key: 'integrations',
     title: 'Backend & integrations',
+    blurb: 'Payments, queues, messaging',
+    icon: Braces,
     className: 'md:col-span-3 lg:col-span-2',
     items: [
       { name: 'REST APIs', icon: Braces },
@@ -41,6 +50,8 @@ const GROUPS = [
   {
     key: 'foundations',
     title: 'Foundations',
+    blurb: 'What everything rests on',
+    icon: Blocks,
     className: 'md:col-span-3 lg:col-span-2',
     items: [
       { name: 'Role-based access', icon: ShieldCheck },
@@ -59,23 +70,49 @@ const TERMINAL = [
   { prompt: false, text: '✓ shipped' },
 ];
 
-const cardBase = 'flex flex-col overflow-hidden rounded-[24px] border border-line bg-surface p-6 md:p-7';
+const cardBase = 'group/card relative flex flex-col overflow-hidden rounded-[28px] border border-line bg-surface p-6 card-lift md:p-7';
 
 function CardTitle({ children }) {
   return <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">{children}</h3>;
 }
 
-function SkillList({ items }) {
+/** Corner bubble that swells on hover, behind the card content. */
+function CardBubble() {
   return (
-    <ul className="mt-5 flex flex-col divide-y divide-line">
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute -right-16 -top-16 size-40 rounded-full bg-accent-soft transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/card:scale-150"
+    />
+  );
+}
+
+function GroupHead({ icon: Icon, title, blurb, count }) {
+  return (
+    <div className="relative flex items-start gap-3.5 pr-14">
+      <span className="grid size-[50px] shrink-0 place-items-center rounded-2xl border border-accent/25 bg-accent-soft text-accent-ink transition-colors duration-400 group-hover/card:bg-accent group-hover/card:text-on-accent">
+        <Icon className="size-5" aria-hidden="true" />
+      </span>
+      <div>
+        <h3 className="text-lg font-semibold tracking-[-0.03em]">{title}</h3>
+        <p className="mt-0.5 text-[13.5px] leading-snug text-muted">{blurb}</p>
+      </div>
+      <span className="absolute right-0 top-0 font-serif text-[2.4rem] italic leading-none text-accent-ink/70" aria-hidden="true">
+        {String(count).padStart(2, '0')}
+      </span>
+    </div>
+  );
+}
+
+function SkillChips({ items }) {
+  return (
+    <ul className="relative mt-6 flex flex-wrap gap-2">
       {items.map(({ name, icon: Icon }) => (
-        <li key={name} className="group/s flex items-center gap-3.5 py-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-line bg-bg transition-colors duration-300 group-hover/s:border-accent group-hover/s:bg-accent group-hover/s:text-on-accent">
-            <Icon className="size-4" aria-hidden="true" />
-          </span>
-          <span className="text-[15px] font-medium tracking-[-0.01em] transition-transform duration-500 group-hover/s:translate-x-1">
-            {name}
-          </span>
+        <li
+          key={name}
+          className="flex items-center gap-2 rounded-full border border-line bg-bg/60 px-3.5 py-2 text-sm font-medium transition-[color,background-color,border-color,translate] duration-300 hover:-translate-y-0.5 hover:border-accent hover:bg-accent hover:text-on-accent"
+        >
+          <Icon className="size-3.5" aria-hidden="true" />
+          {name}
         </li>
       ))}
     </ul>
@@ -104,7 +141,11 @@ export default function Stack() {
   );
 
   return (
-    <section ref={root} id="stack" className="px-gutter py-24 md:py-32">
+    <section
+      ref={root}
+      id="stack"
+      className="bg-[linear-gradient(180deg,transparent,color-mix(in_oklab,var(--accent)_5%,transparent)_40%,transparent)] px-gutter py-24 md:py-32"
+    >
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <SectionLabel index="03" title="Stack" />
@@ -146,12 +187,26 @@ export default function Stack() {
               </li>
             ))}
           </ul>
+          <ul className="mt-4 flex flex-wrap items-center gap-2.5">
+            <li className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Also</li>
+            {EXTRA_FRAMEWORKS.map(({ name, role, icon: Icon }) => (
+              <li
+                key={name}
+                className="group/x flex items-center gap-2.5 rounded-full border border-line bg-bg px-4 py-2 transition-colors duration-300 hover:border-accent"
+              >
+                <Icon className="size-4 transition-colors duration-300 group-hover/x:text-accent-ink" aria-hidden="true" />
+                <span className="text-[14px] font-semibold tracking-[-0.01em]">{name}</span>
+                <span className="text-[13px] text-muted">{role}</span>
+              </li>
+            ))}
+          </ul>
         </TiltCard>
 
         {GROUPS.map((group, i) => (
           <TiltCard key={group.key} delay={0.08 * (i + 1)} className={cn(cardBase, group.className)}>
-            <CardTitle>{group.title}</CardTitle>
-            <SkillList items={group.items} />
+            <CardBubble />
+            <GroupHead icon={group.icon} title={group.title} blurb={group.blurb} count={group.items.length} />
+            <SkillChips items={group.items} />
           </TiltCard>
         ))}
 

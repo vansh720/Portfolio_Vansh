@@ -47,7 +47,7 @@ export default function Experience() {
             Structured MERN training, then a stipend internship, then a full-time role at Bexo.ai — all inside a year.
           </Reveal>
 
-          <Reveal delay={0.2} className="mt-8 rounded-[22px] border border-line bg-surface/50 p-5">
+          <Reveal delay={0.2} className="mt-8 rounded-[24px] border border-line bg-surface p-5 card-lift">
             <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
               <Award className="size-4 text-accent-ink" aria-hidden="true" /> Certifications
             </p>
@@ -63,14 +63,14 @@ export default function Experience() {
         </div>
 
         <div className="tl-list relative lg:col-span-7">
-          <span aria-hidden="true" className="absolute bottom-3 left-[5px] top-3 w-px bg-line">
-            <span className="tl-fill block h-full w-full origin-top bg-accent" />
+          <span aria-hidden="true" className="absolute bottom-3 left-[10px] top-3 w-0.5 rounded-full bg-line">
+            <span className="tl-fill block h-full w-full origin-top rounded-full bg-[linear-gradient(180deg,var(--accent),var(--accent-ink))]" />
           </span>
           <ol>
             {experience.map((item) => (
-              <li key={`${item.role}-${item.period}`} className="tl-item relative pb-12 pl-10 last:pb-0">
-                <span aria-hidden="true" className="tl-dot absolute left-0 top-1.5 size-[11px] rounded-full border border-line bg-bg" />
-                <div className="tl-body">
+              <li key={`${item.role}-${item.period}`} className="tl-item relative pb-6 pl-12 last:pb-0 md:pb-8">
+                <span aria-hidden="true" className="tl-dot absolute left-0 top-7 size-[22px] rounded-full border-2 border-line bg-bg" />
+                <div className="tl-body rounded-[24px] border border-line bg-surface p-6 card-lift transition-[border-color] duration-300 hover:border-accent/40 md:p-7">
                   <p className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
                     {item.period}
                     {item.current && (

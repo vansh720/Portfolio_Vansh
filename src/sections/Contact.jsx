@@ -3,12 +3,13 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Check, CircleAlert, Copy, LoaderCircle, Send } from 'lucide-react';
+import { ArrowUpRight, Check, CircleAlert, Copy, Download, LoaderCircle, MapPin, Phone, Send } from 'lucide-react';
+import { FaLinkedinIn } from 'react-icons/fa';
 import { contactForm, profile } from '../data/content';
 import { gsap, SplitText, useGSAP, prefersReducedMotion } from '../lib/gsap';
 import { cn, EASE_OUT, trackPointer } from '../lib/utils';
 import { Button, Magnetic, RollText, SectionLabel } from '../components/ui';
-import { CircularText, Reveal, RevealGroup, RevealItem } from '../components/motion';
+import { Reveal, RevealGroup, RevealItem } from '../components/motion';
 
 const TOPICS = [
   { value: 'role', label: 'A full-time role' },
@@ -32,9 +33,9 @@ const schema = z.object({
 const SEND_TIMEOUT_MS = 15000;
 
 const CHANNELS = [
-  { label: 'LinkedIn', value: profile.linkedinLabel, href: profile.linkedin, external: true },
-  { label: 'Phone', value: profile.phone, href: profile.phoneHref },
-  { label: 'Résumé', value: 'Download PDF', href: profile.resume, download: true },
+  { label: 'LinkedIn', value: profile.linkedinLabel, href: profile.linkedin, external: true, icon: FaLinkedinIn },
+  { label: 'Phone', value: profile.phone, href: profile.phoneHref, icon: Phone },
+  { label: 'Résumé', value: 'Download PDF', href: profile.resume, download: true, icon: Download },
 ];
 
 function CopyEmail() {
@@ -59,7 +60,7 @@ function CopyEmail() {
     <button
       type="button"
       onClick={copy}
-      className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-line transition-colors hover:border-fg/40"
+      className="relative inline-flex h-10 shrink-0 items-center gap-2 overflow-hidden rounded-full bg-fg px-4 text-sm font-semibold text-on-accent transition-transform duration-300 hover:scale-[1.04]"
       aria-label={copied ? 'Email copied' : 'Copy email address'}
     >
       <AnimatePresence mode="wait" initial={false}>
@@ -70,8 +71,9 @@ function CopyEmail() {
           exit={{ scale: 0.3, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 500, damping: 28 }}
         >
-          {copied ? <Check className="size-4 text-accent-ink" /> : <Copy className="size-4" />}
+          {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
         </motion.span>
+        <span aria-hidden="true">{copied ? 'Copied' : 'Copy'}</span>
       </AnimatePresence>
       <span className="sr-only" aria-live="polite">
         {copied ? 'Copied to clipboard' : ''}
@@ -183,73 +185,70 @@ export default function Contact() {
 
   return (
     <section ref={root} id="contact" className="relative px-gutter pb-16 pt-24 md:pb-24 md:pt-32">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[70%] bg-[radial-gradient(60%_60%_at_15%_20%,color-mix(in_oklab,var(--accent)_10%,transparent),transparent)]"
-      />
-      <div className="relative">
-        <SectionLabel index="05" title="Contact" />
-        <div className="mt-6 flex items-end justify-between gap-8">
-          <h2 className="contact-title max-w-[16ch] text-[clamp(2.25rem,5.6vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.05em]">
-            Have an idea worth <span className="font-serif font-normal italic text-accent-ink">shipping?</span>
+      <div className="theme-accent relative grid gap-[clamp(32px,5vw,72px)] overflow-hidden rounded-[44px] p-[clamp(22px,5vw,64px)] shadow-[0_40px_80px_-30px_var(--shadow)] lg:grid-cols-2">
+        <div aria-hidden="true" className="rings pointer-events-none absolute -bottom-64 -left-56 size-[620px]" />
+
+        <div className="relative flex flex-col items-start">
+          <SectionLabel index="05" title="Contact" className="shadow-none" />
+          <h2 className="contact-title mt-6 max-w-[14ch] text-[clamp(2.3rem,4.8vw,4rem)] font-semibold leading-[0.98] tracking-[-0.05em]">
+            Have an idea worth <span className="font-serif font-normal italic">shipping?</span>
           </h2>
-          <Reveal delay={0.3} className="hidden shrink-0 md:block">
-            <a href={`mailto:${profile.email}`} aria-label={`Email ${profile.email}`} className="group block">
-              <CircularText text="Write to me · Say hello · " className="size-32">
-                <span className="grid size-14 place-items-center rounded-full bg-accent text-on-accent transition-transform duration-500 group-hover:rotate-45 group-hover:scale-110">
-                  <ArrowUpRight className="size-5" />
-                </span>
-              </CircularText>
-            </a>
+          <Reveal as="p" delay={0.1} className="mt-5 max-w-[44ch] text-[16px] leading-relaxed text-muted">
+            A full-time role, a freelance build, or just a hello — every message lands in my inbox and gets a reply.
           </Reveal>
-        </div>
 
-        <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-5">
-            <Reveal>
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Write to me</p>
-              <div className="mt-3 flex items-center gap-3">
-                <a
-                  href={`mailto:${profile.email}`}
-                  className="group min-w-0 break-all text-[clamp(1.2rem,1.9vw,1.6rem)] font-medium tracking-[-0.03em] transition-colors hover:text-accent-ink"
-                >
-                  {profile.email}
-                </a>
-                <CopyEmail />
-              </div>
-            </Reveal>
+          <Reveal delay={0.15} className="mt-8 flex w-full max-w-full flex-wrap items-center gap-3 rounded-[22px] border border-line bg-surface py-2 pl-5 pr-2 sm:w-auto sm:rounded-full">
+            <a
+              href={`mailto:${profile.email}`}
+              className="min-w-0 flex-1 break-all text-[clamp(0.98rem,1.6vw,1.12rem)] font-semibold tracking-[-0.02em] underline-offset-4 hover:underline"
+            >
+              {profile.email}
+            </a>
+            <CopyEmail />
+          </Reveal>
 
-            <RevealGroup as="ul" className="mt-8 divide-y divide-line border-y border-line" stagger={0.07} delay={0.1}>
-              {CHANNELS.map((channel) => (
+          <RevealGroup as="ul" className="mt-6 grid w-full gap-2.5" stagger={0.07} delay={0.2}>
+            {CHANNELS.map((channel) => {
+              const Icon = channel.icon;
+              return (
                 <RevealItem as="li" key={channel.label}>
                   <a
                     href={channel.href}
                     target={channel.external ? '_blank' : undefined}
                     rel={channel.external ? 'noreferrer' : undefined}
                     download={channel.download || undefined}
-                    className="group flex min-h-14 items-center justify-between gap-4 py-3"
+                    className="group flex items-center gap-3.5 rounded-[18px] border border-line bg-surface py-3 pl-3 pr-4 transition-colors duration-300 hover:bg-surface-2"
                   >
-                    <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">{channel.label}</span>
-                    <span className="flex items-center gap-3 text-[15px] font-medium">
-                      <RollText>{channel.value}</RollText>
-                      <span className="grid size-7 place-items-center rounded-full border border-line transition-all duration-500 group-hover:rotate-45 group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent">
-                        <ArrowUpRight className="size-3.5" />
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-fg text-on-accent">
+                      <Icon className="size-[18px]" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <small className="block font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">{channel.label}</small>
+                      <span className="block truncate text-[15px] font-semibold">
+                        <RollText>{channel.value}</RollText>
                       </span>
                     </span>
+                    <ArrowUpRight className="size-4 opacity-60 transition-transform duration-500 group-hover:rotate-45 group-hover:opacity-100" />
                   </a>
                 </RevealItem>
-              ))}
-              <RevealItem as="li" className="flex min-h-14 items-center justify-between gap-4 py-3">
-                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Location</span>
-                <span className="text-right text-[15px] font-medium">{profile.location} · IST</span>
-              </RevealItem>
-            </RevealGroup>
-          </div>
+              );
+            })}
+            <RevealItem as="li" className="flex items-center gap-3.5 rounded-[18px] border border-line bg-surface py-3 pl-3 pr-4">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-fg text-on-accent">
+                <MapPin className="size-[18px]" aria-hidden="true" />
+              </span>
+              <span>
+                <small className="block font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">Location</small>
+                <span className="block text-[15px] font-semibold">{profile.location} · IST</span>
+              </span>
+            </RevealItem>
+          </RevealGroup>
+        </div>
 
-          <Reveal delay={0.15} className="lg:col-span-7">
+        <Reveal delay={0.15} className="theme-base relative self-start">
             <div
               onPointerMove={trackPointer}
-              className="glow-card rounded-[28px] border border-line bg-surface/60 p-6 backdrop-blur-md md:p-9"
+              className="glow-card rounded-[30px] bg-surface p-6 text-fg shadow-[0_30px_60px_-30px_rgb(0_0_0/0.5)] md:p-9"
             >
               <AnimatePresence mode="wait" initial={false}>
                 {sentTo ? (
@@ -399,8 +398,7 @@ export default function Contact() {
                 )}
               </AnimatePresence>
             </div>
-          </Reveal>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

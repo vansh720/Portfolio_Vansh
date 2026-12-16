@@ -1,67 +1,63 @@
 import { useRef } from 'react';
 import { Link } from 'react-router';
-import { motion } from 'motion/react';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { projects } from '../data/content';
-import { useMediaQuery } from '../hooks/useMediaQuery';
-import { gsap, useGSAP } from '../lib/gsap';
-import { cn, EASE_OUT, scrollToTarget, trackPointer } from '../lib/utils';
+import { gsap, useGSAP, prefersReducedMotion } from '../lib/gsap';
+import { scrollToTarget, trackPointer } from '../lib/utils';
 import { Button, SectionLabel } from '../components/ui';
-import { RevealText } from '../components/motion';
+import { Reveal, RevealText } from '../components/motion';
 import ProjectVisual from '../components/visuals/ProjectVisual';
 
-const HORIZONTAL_QUERY = '(min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)';
-const PANEL_COUNT = projects.length + 1;
+const TOTAL = String(projects.length).padStart(2, '0');
 
-const reveal = {
-  initial: { opacity: 0, y: 48, filter: 'blur(10px)' },
-  whileInView: { opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } },
-  viewport: { once: true, margin: '0px 0px -8% 0px' },
-  transition: { duration: 1, ease: EASE_OUT },
-};
-
-function ProjectPanel({ project, horizontal }) {
+function ProjectCard({ project }) {
   return (
-    <motion.article
-      {...(horizontal ? {} : reveal)}
+    <article
       onPointerMove={trackPointer}
-      className={cn(
-        'work-panel glow-card group relative flex shrink-0 flex-col overflow-hidden rounded-[28px] border border-line bg-surface',
-        horizontal ? 'h-[min(60vh,600px)] w-[min(76vw,1100px)] flex-row' : 'w-full md:flex-row',
-      )}
+      className="work-card glow-card group relative grid origin-top overflow-hidden rounded-[36px] border border-line bg-surface shadow-[0_40px_80px_-40px_var(--shadow)] lg:min-h-[600px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]"
     >
-      <Link
-        to={`/work/${project.slug}`}
-        className="absolute inset-0 z-10 rounded-[28px]"
-        data-cursor="view"
-        data-cursor-label="Case study"
-        aria-label={`Read the ${project.title} case study`}
-      />
+      <span aria-hidden="true" className="work-shade pointer-events-none absolute inset-0 z-30 rounded-[inherit] bg-bg opacity-0" />
 
-      <div
-        className={cn(
-          'relative overflow-hidden bg-surface-2',
-          horizontal ? 'w-[54%]' : 'aspect-[4/3] md:aspect-auto md:min-h-[400px] md:w-1/2',
-        )}
-      >
-        <div className="work-visual-inner absolute inset-y-0 -left-[4%] w-[108%] px-[4%]">
-          <div className="h-full w-full transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]">
-            <ProjectVisual type={project.visual} />
-          </div>
+      <div className="flex flex-col gap-6 p-[clamp(24px,3.4vw,46px)] max-lg:order-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[17px] font-semibold tracking-[-0.02em] text-accent-ink">
+            {project.index} <span className="text-[0.85em] font-medium text-muted">/ {TOTAL}</span>
+          </p>
+          <ul className="flex flex-wrap gap-1.5">
+            <li className="rounded-full border border-line bg-surface-2 px-3 py-1 text-xs font-semibold">{project.kind}</li>
+            <li className="inline-flex items-center gap-2 rounded-full bg-signal/15 px-3 py-1 text-xs font-semibold text-fg">
+              <span className="live-dot" aria-hidden="true" /> Live
+            </li>
+          </ul>
         </div>
-        <span className="absolute left-4 top-4 rounded-full border border-line bg-bg/70 px-3 py-1.5 font-mono text-[11px] tracking-[0.16em] text-fg backdrop-blur-md">
-          {project.index} / {String(projects.length).padStart(2, '0')}
-        </span>
-      </div>
 
-      <div className="flex flex-1 flex-col p-6 md:p-8 lg:p-9">
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">{project.kind}</p>
-        <h3 className="mt-3 text-[clamp(1.6rem,2.4vw,2.35rem)] font-semibold leading-[1.05] tracking-[-0.04em]">
-          {project.title}
-        </h3>
-        <p className="mt-4 max-w-[44ch] text-[15px] leading-relaxed text-muted">{project.description}</p>
-        <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Technologies">
+        <div>
+          <h3 className="text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.02] tracking-[-0.05em]">{project.title}</h3>
+          <p className="mt-3 max-w-[46ch] text-[15.5px] leading-relaxed text-muted">{project.description}</p>
+        </div>
+
+        {project.metric && (
+          <div className="flex items-center gap-4 rounded-[18px] border border-accent/20 bg-accent-soft px-[18px] py-3.5">
+            <strong className="shrink-0 text-[clamp(2rem,3vw,2.5rem)] font-semibold leading-none tracking-[-0.05em] text-accent-ink">
+              {project.metric.value}
+            </strong>
+            <span className="text-[15px] font-medium leading-snug">{project.metric.label}</span>
+          </div>
+        )}
+
+        <ul className="grid gap-2.5">
+          {project.highlights.slice(0, 3).map((h) => (
+            <li key={h.title} className="flex gap-3 text-[15px] leading-snug">
+              <span className="mt-px grid size-5 shrink-0 place-items-center rounded-full bg-accent text-on-accent">
+                <Check className="size-3" strokeWidth={3} aria-hidden="true" />
+              </span>
+              {h.title}
+            </li>
+          ))}
+        </ul>
+
+        <ul className="flex flex-wrap gap-1.5" aria-label="Technologies">
           {project.tags.map((tag) => (
             <li key={tag} className="rounded-full border border-line bg-bg/40 px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.1em]">
               {tag}
@@ -69,20 +65,25 @@ function ProjectPanel({ project, horizontal }) {
           ))}
         </ul>
 
-        <div className="pointer-events-none relative z-20 mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-7">
-          <span className="inline-flex items-center gap-2 text-sm font-medium">
+        <div className="relative z-20 mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-2">
+          <Link
+            to={`/work/${project.slug}`}
+            className="inline-flex min-h-11 items-center gap-2.5 text-sm font-semibold"
+            data-cursor="view"
+            data-cursor-label="Case study"
+          >
             Read case study
-            <span className="grid size-7 place-items-center rounded-full bg-accent text-on-accent transition-transform duration-500 group-hover:rotate-45">
-              <ArrowUpRight className="size-3.5" />
+            <span className="grid size-8 place-items-center rounded-full bg-accent text-on-accent transition-transform duration-500 group-hover:rotate-45">
+              <ArrowUpRight className="size-4" />
             </span>
-          </span>
+          </Link>
           {project.links.map((link) => (
             <a
               key={link.href}
               href={link.href}
               target="_blank"
               rel="noreferrer"
-              className="pointer-events-auto inline-flex min-h-11 items-center gap-1 font-mono text-[11px] text-muted underline-offset-4 hover:text-accent-ink hover:underline"
+              className="inline-flex min-h-11 items-center gap-1 font-mono text-[11px] text-muted underline-offset-4 hover:text-accent-ink hover:underline"
             >
               {link.label}
               <ArrowUpRight className="size-3" aria-hidden="true" />
@@ -91,162 +92,90 @@ function ProjectPanel({ project, horizontal }) {
           ))}
         </div>
       </div>
-    </motion.article>
+
+      <Link
+        to={`/work/${project.slug}`}
+        tabIndex={-1}
+        aria-hidden="true"
+        data-cursor="view"
+        data-cursor-label="Case study"
+        className="relative m-2.5 block min-h-[340px] overflow-hidden rounded-[28px] bg-[radial-gradient(circle_at_20%_15%,color-mix(in_oklab,var(--fg)_6%,transparent),transparent_45%),linear-gradient(160deg,var(--surface-2),color-mix(in_oklab,var(--accent)_14%,var(--surface)))] max-lg:order-1 md:min-h-[420px] lg:m-3"
+      >
+        <div className="dot-grid absolute inset-0 [mask-image:radial-gradient(#000_30%,transparent_80%)]" />
+        <div className="absolute inset-0 transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]">
+          <ProjectVisual type={project.visual} />
+        </div>
+      </Link>
+    </article>
   );
 }
 
 export default function Work() {
   const { lenis } = useApp();
-  const horizontal = useMediaQuery(HORIZONTAL_QUERY);
   const section = useRef(null);
-  const pin = useRef(null);
-  const track = useRef(null);
-  const bar = useRef(null);
-  const counter = useRef(null);
 
+  // Cards stack: each one pins under the nav, and sinks back as the next slides over it.
   useGSAP(
     () => {
-      if (!horizontal) return;
-      const distance = () => track.current.scrollWidth - window.innerWidth;
-
-      const slide = gsap.to(track.current, {
-        x: () => -distance(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: pin.current,
-          start: 'top top',
-          end: () => `+=${distance()}`,
-          pin: true,
-          scrub: 1,
-          invalidateOnRefresh: true,
-          anticipatePin: 1,
-          onUpdate: (self) => {
-            gsap.set(bar.current, { scaleX: self.progress });
-            const index = Math.min(PANEL_COUNT, Math.floor(self.progress * PANEL_COUNT) + 1);
-            counter.current.textContent = String(index).padStart(2, '0');
-          },
-        },
-      });
-      gsap.set(bar.current, { scaleX: 0 });
-
-      // Panels grow and brighten as they slide in from the right.
-      gsap.utils.toArray('.work-panel').forEach((panel) => {
-        gsap.fromTo(
-          panel,
-          { scale: 0.86, opacity: 0.35, rotateY: -10, transformPerspective: 1400, transformOrigin: '0% 50%' },
-          {
-            scale: 1,
-            opacity: 1,
-            rotateY: 0,
-            ease: 'none',
-            scrollTrigger: { trigger: panel, containerAnimation: slide, start: 'left 105%', end: 'left 45%', scrub: true },
-          },
-        );
-      });
-
-      gsap.utils.toArray('.work-visual-inner').forEach((el) => {
-        gsap.fromTo(
-          el,
-          { xPercent: -3 },
-          {
-            xPercent: 3,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: el.closest('.work-panel'),
-              containerAnimation: slide,
-              start: 'left right',
-              end: 'right left',
-              scrub: true,
-            },
-          },
-        );
+      if (prefersReducedMotion()) return;
+      const cards = gsap.utils.toArray('.work-card');
+      cards.forEach((card, i) => {
+        const next = cards[i + 1];
+        if (!next) return;
+        const depth = cards.length - i;
+        const scrub = { trigger: next, start: 'top bottom', end: 'top 20%', scrub: true };
+        gsap.to(card, { scale: 1 - depth * 0.035, ease: 'none', scrollTrigger: scrub });
+        gsap.to(card.querySelector('.work-shade'), { opacity: 0.45, ease: 'none', scrollTrigger: scrub });
       });
     },
-    { scope: section, dependencies: [horizontal], revertOnUpdate: true },
+    { scope: section },
   );
 
   return (
-    <section ref={section} id="work" className="relative">
-      <div ref={pin} className={cn('flex flex-col', horizontal && 'h-dvh overflow-hidden')}>
-        <div
-          className={cn(
-            'flex flex-col gap-6 px-gutter lg:flex-row lg:items-end lg:justify-between',
-            horizontal ? 'pb-8 pt-28' : 'pb-12 pt-24 md:pt-32',
-          )}
-        >
-          <div>
-            <SectionLabel index="02" title="Selected work" />
-            <RevealText as="h2" className="mt-5 text-[clamp(2rem,4vw,3.5rem)] font-semibold leading-[1] tracking-[-0.045em]">
-              Shipped, live, <span className="font-serif font-normal italic text-accent-ink">in production.</span>
-            </RevealText>
-          </div>
-          <div className={cn('w-64', !horizontal && 'hidden')} aria-hidden="true">
-            <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-              <span>
-                <span ref={counter} className="text-fg">
-                  01
-                </span>{' '}
-                / {String(PANEL_COUNT).padStart(2, '0')}
-              </span>
-              <span className="flex items-center gap-2">
-                Scroll <ArrowRight className="size-3.5" />
-              </span>
-            </div>
-            <div className="mt-3 h-px bg-line">
-              <div ref={bar} className="h-full origin-left bg-accent" />
-            </div>
-          </div>
+    <section ref={section} id="work" className="relative px-gutter py-24 md:py-32">
+      <div className="mb-[clamp(44px,6vw,72px)] flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
+        <div>
+          <SectionLabel index="02" title="Selected work" />
+          <RevealText as="h2" className="mt-5 max-w-[14ch] text-[clamp(2.2rem,4.6vw,4rem)] font-semibold leading-[1.02] tracking-[-0.05em]">
+            Shipped, live, <span className="font-serif font-normal italic text-accent-ink">in production.</span>
+          </RevealText>
         </div>
-
-        <div
-          ref={track}
-          className={cn(
-            'flex gap-5 px-gutter',
-            horizontal ? 'w-max flex-1 flex-row items-center gap-6 pb-10' : 'flex-col pb-24 md:pb-32',
-          )}
-        >
-          {projects.map((project) => (
-            <ProjectPanel key={project.slug} project={project} horizontal={horizontal} />
-          ))}
-
-          <motion.div
-            {...(horizontal ? {} : reveal)}
-            className={cn(
-              'work-panel relative flex shrink-0 flex-col justify-between gap-10 overflow-hidden rounded-[28px] bg-accent p-7 text-on-accent md:p-9',
-              horizontal ? 'h-[min(60vh,600px)] w-[min(32vw,460px)]' : 'w-full',
-            )}
-          >
-            <div
-              aria-hidden="true"
-              className="spin-slower pointer-events-none absolute -bottom-24 -right-24 size-72 rounded-full border border-on-accent/20"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-10 -right-10 size-44 rounded-full border border-on-accent/20"
-            />
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em]">03 / What’s next</p>
-            <p className="text-[clamp(2rem,3vw,3rem)] font-semibold leading-[1] tracking-[-0.045em]">
-              Your product
-              <br />
-              <span className="font-serif font-normal italic">could be next.</span>
-            </p>
-            <div className="relative">
-              <Button
-                href="#contact"
-                variant="ink"
-                icon={ArrowRight}
-                dir="right"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToTarget(lenis, '#contact');
-                }}
-              >
-                Start a conversation
-              </Button>
-            </div>
-          </motion.div>
-        </div>
+        <Reveal as="p" delay={0.15} className="max-w-[40ch] text-[15px] leading-relaxed text-muted">
+          Two platforms built end-to-end — from the data model and REST APIs to payments, queues and AWS.
+        </Reveal>
       </div>
+
+      <div className="flex flex-col gap-10">
+        {projects.map((project, i) => (
+          <div key={project.slug} className="sticky" style={{ top: `calc(96px + ${i * 22}px)` }}>
+            <ProjectCard project={project} />
+          </div>
+        ))}
+      </div>
+
+      <Reveal className="theme-accent relative mt-[clamp(56px,8vw,96px)] flex flex-col items-start justify-between gap-8 overflow-hidden rounded-[36px] p-[clamp(28px,4vw,56px)] md:flex-row md:items-end">
+        <div aria-hidden="true" className="rings pointer-events-none absolute -bottom-56 -right-40 size-[560px]" />
+        <div className="relative">
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em]">{String(projects.length + 1).padStart(2, '0')} / What’s next</p>
+          <p className="mt-4 text-[clamp(2rem,4vw,3.4rem)] font-semibold leading-[1] tracking-[-0.05em]">
+            Your product <span className="font-serif font-normal italic">could be next.</span>
+          </p>
+        </div>
+        <div className="relative">
+          <Button
+            href="#contact"
+            variant="ink"
+            icon={ArrowRight}
+            dir="right"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToTarget(lenis, '#contact');
+            }}
+          >
+            Start a conversation
+          </Button>
+        </div>
+      </Reveal>
     </section>
   );
 }

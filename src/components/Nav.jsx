@@ -63,15 +63,13 @@ export default function Nav() {
         <nav
           aria-label="Primary"
           className={cn(
-            'mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-full border pl-4 pr-1.5 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500 md:pl-5',
-            solid
-              ? 'border-line bg-bg/70 shadow-[0_12px_40px_-14px_var(--shadow)] backdrop-blur-xl'
-              : 'border-transparent bg-transparent',
+            'mx-auto grid h-[62px] max-w-[1000px] grid-cols-[1fr_auto] items-center gap-4 rounded-full border border-line bg-surface/85 p-1.5 pl-2 backdrop-blur-xl transition-[max-width,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-cols-[1fr_auto_1fr]',
+            solid ? 'shadow-[0_22px_50px_-18px_var(--shadow)] lg:max-w-[960px]' : 'shadow-[0_18px_40px_-20px_var(--shadow)]',
           )}
         >
-          <Link to="/" onClick={goHome} className="group flex items-center gap-2.5 text-[15px] font-semibold tracking-[-0.02em]">
-            <span className="grid size-7 place-items-center rounded-full bg-accent text-on-accent transition-transform duration-700 group-hover:rotate-180">
-              <Asterisk className="size-3.5" />
+          <Link to="/" onClick={goHome} className="group flex items-center gap-3 pl-1 text-[15px] font-semibold tracking-[-0.02em]">
+            <span className="grid size-[42px] -rotate-6 place-items-center rounded-[13px] bg-accent text-on-accent transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:rotate-6 group-hover:scale-105">
+              <Asterisk className="size-4 transition-transform duration-700 group-hover:rotate-180" />
             </span>
             <RollText>Vansh Narula</RollText>
           </Link>
@@ -88,28 +86,28 @@ export default function Nav() {
                     onFocus={() => setHovered(link.id)}
                     aria-current={isActive ? 'location' : undefined}
                     className={cn(
-                      'relative flex h-10 items-center rounded-full px-4 text-sm transition-colors duration-300',
-                      isActive || hovered === link.id ? 'text-fg' : 'text-muted',
+                      'relative flex h-12 items-center rounded-full px-[18px] text-sm font-medium transition-colors duration-300',
+                      isActive ? 'text-on-accent' : hovered === link.id ? 'text-fg' : 'text-muted',
                     )}
                   >
-                    {hovered === link.id && (
-                      <motion.span layoutId="nav-hover" className="absolute inset-0 -z-10 rounded-full bg-surface-2" transition={SPRING} />
-                    )}
-                    {link.label}
                     {isActive && (
                       <motion.span
                         layoutId="nav-active"
-                        className="absolute bottom-1 left-[calc(50%-2px)] size-1 rounded-full bg-accent"
+                        className="absolute inset-0 -z-10 rounded-full bg-accent shadow-[0_8px_22px_-8px_var(--accent)]"
                         transition={SPRING}
                       />
                     )}
+                    {hovered === link.id && !isActive && (
+                      <motion.span layoutId="nav-hover" className="absolute inset-0 -z-20 rounded-full bg-surface-2" transition={SPRING} />
+                    )}
+                    {link.label}
                   </a>
                 </li>
               );
             })}
           </ul>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center justify-end gap-1.5">
             <p className="mr-2 hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted xl:flex">
               <span className="live-dot" aria-hidden="true" />
               <LocalClock /> IST
@@ -118,7 +116,7 @@ export default function Nav() {
               type="button"
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-              className="relative grid size-10 place-items-center overflow-hidden rounded-full border border-line transition-colors hover:border-fg/40"
+              className="relative grid size-12 place-items-center overflow-hidden rounded-full border border-line bg-bg/40 transition-colors hover:border-fg/40"
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
@@ -147,7 +145,10 @@ export default function Nav() {
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              className="grid size-10 place-items-center rounded-full bg-fg text-bg lg:hidden"
+              className={cn(
+                'grid size-12 place-items-center rounded-full transition-[background-color,color,rotate] duration-500 lg:hidden',
+                menuOpen ? 'rotate-90 bg-fg text-bg' : 'bg-accent text-on-accent',
+              )}
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span

@@ -18,15 +18,19 @@ export function Asterisk({ className }) {
   );
 }
 
-/** Small pill + scrambled mono title that opens each section. */
+/** Eyebrow chip that opens each section: ringed dot, index and a scrambled title. */
 export function SectionLabel({ index, title, className }) {
   return (
-    <p className={cn('flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted', className)}>
-      <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 px-2.5 py-1 text-accent-ink">
-        <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
-        {index}
-      </span>
-      <Scramble text={title} />
+    <p
+      className={cn(
+        'inline-flex items-center gap-2.5 rounded-full border border-line bg-surface py-1.5 pl-2.5 pr-4 font-mono text-[11px] uppercase tracking-[0.18em] text-muted card-lift',
+        className,
+      )}
+    >
+      <span className="size-2 rounded-full bg-accent shadow-[0_0_0_4px_var(--accent-soft)]" aria-hidden="true" />
+      <span className="text-accent-ink">{index}</span>
+      <span className="h-3 w-px bg-line" aria-hidden="true" />
+      <Scramble text={title} className="text-fg" />
     </p>
   );
 }

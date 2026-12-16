@@ -2,41 +2,70 @@
 
 /* ---------- Design tokens ---------- */
 :root {
-  --bg: #0c0b09;
-  --surface: #151310;
-  --surface-2: #1e1b17;
-  --fg: #ece5d8;
-  --fg-muted: #a8a091;
-  --line: rgb(236 229 216 / 0.11);
-  --accent: #ff5a1f;
-  --accent-ink: #ff6a33;
-  --on-accent: #0c0b09;
-  --signal: #d9f24a;
-  --shadow: rgb(0 0 0 / 0.55);
-
   --ff-display: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --ff-serif: "Instrument Serif", ui-serif, Georgia, serif;
   --ff-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --gutter: clamp(1rem, 4vw, 3.5rem);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* Dark (default) — .theme-base re-applies the page palette inside tinted panels. */
+:root,
+.theme-base {
+  --bg: #0c0b09;
+  --surface: #151310;
+  --surface-2: #1e1b17;
+  --fg: #ece5d8;
+  --fg-muted: #a8a091;
+  --line: rgb(236 229 216 / 0.11);
+  --line-strong: rgb(236 229 216 / 0.2);
+  --accent: #ff5a1f;
+  --accent-ink: #ff6a33;
+  --accent-soft: rgb(255 90 31 / 0.12);
+  --on-accent: #0c0b09;
+  --signal: #d9f24a;
+  --shadow: rgb(0 0 0 / 0.55);
   color-scheme: dark;
 }
 
-:root[data-theme="light"] {
+:root[data-theme="light"],
+:root[data-theme="light"] .theme-base {
   --bg: #eee8dc;
   --surface: #e6dfd1;
   --surface-2: #dcd4c4;
   --fg: #15130f;
   --fg-muted: #5e574c;
   --line: rgb(21 19 15 / 0.13);
+  --line-strong: rgb(21 19 15 / 0.24);
   --accent: #ff5a1f;
   --accent-ink: #a8330a;
+  --accent-soft: rgb(255 90 31 / 0.12);
   --on-accent: #15130f;
   --signal: #5f7c00;
   --shadow: rgb(60 40 20 / 0.22);
   color-scheme: light;
+}
+
+/* Ember gradient panel (contact card, call-to-action cards): ink on ember. */
+.theme-accent {
+  --surface: rgb(12 11 9 / 0.07);
+  --surface-2: rgb(12 11 9 / 0.12);
+  --fg: #0c0b09;
+  --fg-muted: rgb(12 11 9 / 0.68);
+  --line: rgb(12 11 9 / 0.16);
+  --line-strong: rgb(12 11 9 / 0.3);
+  --accent: #0c0b09;
+  --accent-ink: #0c0b09;
+  --on-accent: #ff6a33;
+  --signal: #0c0b09;
+  color: var(--fg);
+  background:
+    radial-gradient(70% 60% at 0% 0%, rgb(255 255 255 / 0.22), transparent 60%),
+    radial-gradient(60% 60% at 100% 100%, rgb(120 30 0 / 0.35), transparent 60%),
+    linear-gradient(150deg, #ff6a33, #e2460f);
 }
 
 @theme inline {
@@ -46,8 +75,10 @@
   --color-fg: var(--fg);
   --color-muted: var(--fg-muted);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
   --color-signal: var(--signal);
 
@@ -150,61 +181,76 @@
   }
 
   /* ---------- Buttons ---------- */
+  /* A colour wells up from the bottom edge on hover. */
   .btn {
+    --btn-bg: var(--accent);
+    --btn-fg: var(--on-accent);
+    --btn-fill: var(--fg);
+    --btn-fill-fg: var(--bg);
+    --btn-border: transparent;
     position: relative;
     isolation: isolate;
     overflow: hidden;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.65rem;
-    min-height: 46px;
-    padding: 0.75rem 1.25rem;
+    min-height: 52px;
+    padding: 0.75rem 1.4rem 0.75rem 1.6rem;
     border-radius: 999px;
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
     font-weight: 500;
-    font-size: 0.925rem;
+    font-size: 0.93rem;
     letter-spacing: -0.01em;
-    transition: background-color 0.35s, color 0.35s, border-color 0.35s, transform 0.35s var(--ease-out-expo);
+    white-space: nowrap;
+    transition: color 0.4s var(--ease-out-soft), border-color 0.4s, box-shadow 0.4s var(--ease-out-soft),
+      transform 0.35s var(--ease-out-expo);
   }
-  .btn::after {
+  .btn::before {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: auto -10% -10%;
     z-index: -1;
-    background: linear-gradient(110deg, transparent 25%, rgb(255 255 255 / 0.32) 50%, transparent 75%);
-    transform: translateX(-120%);
-    transition: transform 0.9s var(--ease-out-expo);
+    height: 0;
+    background: var(--btn-fill);
+    border-radius: 50% 50% 0 0;
+    transition: height 0.55s var(--ease-out-soft), border-radius 0.55s var(--ease-out-soft);
   }
-  .btn:hover::after {
-    transform: translateX(120%);
+  .btn:hover::before {
+    height: 130%;
+    border-radius: 0;
+  }
+  .btn:hover {
+    color: var(--btn-fill-fg);
   }
   .btn:active {
     transform: scale(0.96);
   }
   .btn-sm {
-    min-height: 40px;
-    padding: 0.5rem 0.6rem 0.5rem 1rem;
-    font-size: 0.85rem;
+    min-height: 44px;
+    padding: 0.5rem 0.6rem 0.5rem 1.15rem;
+    font-size: 0.86rem;
   }
   .btn-accent {
-    background: var(--accent);
-    color: var(--on-accent);
-    box-shadow: 0 10px 30px -12px color-mix(in oklab, var(--accent) 70%, transparent);
+    box-shadow: 0 14px 34px -12px color-mix(in oklab, var(--accent) 70%, transparent);
   }
   .btn-ghost {
-    border: 1px solid var(--line);
-    color: var(--fg);
-    background: color-mix(in oklab, var(--surface) 50%, transparent);
-    backdrop-filter: blur(10px);
-  }
-  .btn-ghost::after {
-    background: linear-gradient(110deg, transparent 25%, color-mix(in oklab, var(--fg) 14%, transparent) 50%, transparent 75%);
+    --btn-bg: transparent;
+    --btn-fg: var(--fg);
+    --btn-fill: var(--fg);
+    --btn-fill-fg: var(--bg);
+    --btn-border: var(--line-strong);
   }
   .btn-ghost:hover {
-    border-color: color-mix(in oklab, var(--fg) 45%, transparent);
+    border-color: var(--fg);
   }
   .btn-ink {
-    background: var(--on-accent);
-    color: var(--accent);
+    --btn-bg: #0c0b09;
+    --btn-fg: #ff6a33;
+    --btn-fill: #ece5d8;
+    --btn-fill-fg: #0c0b09;
   }
 
   /* Icon that slides out and back in on hover */
@@ -408,26 +454,51 @@
 
   /* ---------- Hero backdrop grid ---------- */
   .hero-grid {
-    background-image:
-      linear-gradient(var(--line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 64px 64px;
+    background-image: radial-gradient(var(--line-strong) 1.2px, transparent 1.2px);
+    background-size: 28px 28px;
     background-position: center;
-    opacity: 0.6;
-    -webkit-mask-image: radial-gradient(ellipse 50% 55% at 50% 30%, #000 10%, transparent 75%);
-    mask-image: radial-gradient(ellipse 50% 55% at 50% 30%, #000 10%, transparent 75%);
+    opacity: 0.8;
+    -webkit-mask-image: radial-gradient(70% 60% at 50% 35%, #000 20%, transparent 75%);
+    mask-image: radial-gradient(70% 60% at 50% 35%, #000 20%, transparent 75%);
   }
   @media (min-width: 1024px) {
     .hero-grid {
-      -webkit-mask-image: radial-gradient(ellipse 42% 60% at 73% 48%, #000 10%, transparent 75%);
-      mask-image: radial-gradient(ellipse 42% 60% at 73% 48%, #000 10%, transparent 75%);
+      -webkit-mask-image: radial-gradient(48% 62% at 70% 45%, #000 15%, transparent 75%);
+      mask-image: radial-gradient(48% 62% at 70% 45%, #000 15%, transparent 75%);
     }
+  }
+  .hero-blob {
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(90px);
+    pointer-events: none;
+  }
+
+  .hero-wave {
+    transform-origin: 70% 70%;
+    animation: wave 2.6s ease-in-out 3s infinite;
+  }
+  @keyframes wave {
+    0%, 60%, 100% { transform: rotate(0); }
+    10%, 30% { transform: rotate(14deg); }
+    20% { transform: rotate(-8deg); }
+    40% { transform: rotate(-4deg); }
+    50% { transform: rotate(10deg); }
   }
 
   /* ---------- Visual helpers ---------- */
   .dot-grid {
-    background-image: radial-gradient(var(--line) 1.2px, transparent 1.2px);
+    background-image: radial-gradient(color-mix(in oklab, var(--accent) 22%, transparent) 1.2px, transparent 1.2px);
     background-size: 22px 22px;
+  }
+  /* Concentric hairline rings used on accent panels. */
+  .rings {
+    border-radius: 999px;
+    background: repeating-radial-gradient(circle, transparent 0 32px, color-mix(in oklab, var(--fg) 10%, transparent) 32px 33px);
+  }
+  /* Soft lifted card shadow. */
+  .card-lift {
+    box-shadow: 0 1px 0 color-mix(in oklab, var(--fg) 4%, transparent) inset, 0 24px 60px -32px var(--shadow);
   }
   .mask-x {
     -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);

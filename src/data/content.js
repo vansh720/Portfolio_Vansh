@@ -58,6 +58,7 @@ export const projects = [
     tags: ['MERN', 'RBAC', 'Razorpay', 'AWS EC2', 'AWS S3', 'Docker'],
     stack: ['MongoDB', 'Express.js', 'React.js', 'Node.js', 'Razorpay', 'AWS EC2', 'AWS S3', 'Docker'],
     visual: 'rbac',
+    metric: { value: '3', label: 'tiers of role-based access on one multi-tenant platform' },
     overview:
       'One platform serving many institutes at once. A three-tier role system — Super Admin, Institute (Block) Admin and Student — keeps every layer scoped to what belongs to it, while the Super Admin controls the shared question banks and decides who gets which test.',
     highlights: [
@@ -101,11 +102,12 @@ export const projects = [
     tagline:
       'Coaches see every user’s daily and weekly progress in one place — and the reminders send themselves.',
     description:
-      'A MERN coaching platform with Coach and User roles, activity tracking, Twilio reminders, group broadcasts and Redis-backed job queues.',
+      'A Next.js coaching platform with a React Native mobile app — Coach and User roles, activity tracking, Twilio reminders, group broadcasts and Redis-backed job queues.',
     links: [{ label: 'app.masterthelaunch.com', href: 'https://app.masterthelaunch.com' }],
-    tags: ['MERN', 'Twilio', 'Redis queues', 'Dashboards'],
-    stack: ['MongoDB', 'Express.js', 'React.js', 'Node.js', 'Redis', 'Twilio'],
+    tags: ['Next.js', 'React Native', 'Twilio', 'Redis queues', 'Dashboards'],
+    stack: ['MongoDB', 'Express.js', 'Next.js', 'React Native', 'Node.js', 'Redis', 'Twilio'],
     visual: 'activity',
+    metric: { value: '2', label: 'apps — a Next.js web app and a React Native mobile app' },
     overview:
       'A coaching and accountability platform built around two roles: Coaches and Users. Users log their daily and weekly activity; coaches get a single dashboard to follow progress across everyone assigned to them — plus the tools to nudge them along.',
     highlights: [
@@ -131,7 +133,7 @@ export const projects = [
       },
     ],
     flows: [
-      { label: 'Core', steps: ['React client', 'Express API', 'MongoDB'] },
+      { label: 'Core', steps: ['Next.js + React Native', 'Express API', 'MongoDB'] },
       { label: 'Reminders', steps: ['Coach schedules', 'Redis queue', 'Twilio SMS', 'User'] },
       { label: 'Broadcast', steps: ['Group message', 'Redis queue', 'Every member'] },
     ],

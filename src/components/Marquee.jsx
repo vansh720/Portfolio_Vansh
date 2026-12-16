@@ -1,16 +1,15 @@
-import { Fragment, useRef } from 'react';
-import { SiDocker, SiExpress, SiFirebase, SiGithub, SiMongodb, SiNodedotjs, SiRazorpay, SiReact, SiRedis } from 'react-icons/si';
+import { useRef } from 'react';
+import { SiDocker, SiExpress, SiFirebase, SiGithub, SiMongodb, SiNextdotjs, SiNodedotjs, SiRazorpay, SiReact, SiRedis } from 'react-icons/si';
 import { FaAws } from 'react-icons/fa';
-import { TbBrandTwilio } from 'react-icons/tb';
+import { TbBrandReactNative, TbBrandTwilio } from 'react-icons/tb';
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from '../lib/gsap';
-import { Asterisk } from './ui';
-
-const PHRASES = ['Full stack', 'MERN', 'Payments', 'Role-based access', 'Real-time', 'Cloud deploys'];
 
 const LOGOS = [
   { name: 'MongoDB', icon: SiMongodb },
   { name: 'Express', icon: SiExpress },
   { name: 'React', icon: SiReact },
+  { name: 'Next.js', icon: SiNextdotjs },
+  { name: 'React Native', icon: TbBrandReactNative },
   { name: 'Node.js', icon: SiNodedotjs },
   { name: 'AWS', icon: FaAws },
   { name: 'Docker', icon: SiDocker },
@@ -20,27 +19,6 @@ const LOGOS = [
   { name: 'Firebase', icon: SiFirebase },
   { name: 'GitHub', icon: SiGithub },
 ];
-
-function PhraseRow({ hidden }) {
-  return (
-    <div className="flex shrink-0 items-center gap-6 pr-6 md:gap-9 md:pr-9" aria-hidden={hidden || undefined}>
-      {PHRASES.map((phrase, i) => (
-        <Fragment key={phrase}>
-          <span
-            className={
-              i % 2
-                ? 'whitespace-nowrap font-serif text-[clamp(1.6rem,3.6vw,3rem)] italic leading-none'
-                : 'whitespace-nowrap text-[clamp(1.4rem,3.2vw,2.75rem)] font-semibold leading-none tracking-[-0.04em]'
-            }
-          >
-            {phrase}
-          </span>
-          <Asterisk className="size-[clamp(1rem,2vw,1.6rem)] shrink-0" />
-        </Fragment>
-      ))}
-    </div>
-  );
-}
 
 function LogoRow({ hidden }) {
   return (
@@ -58,7 +36,7 @@ function LogoRow({ hidden }) {
   );
 }
 
-/** An ember band and a logo strip scrolling in opposite directions; scroll speed pushes and leans them. */
+/** A logo strip that scrolls on its own; scroll speed pushes and leans it. */
 export default function Marquee() {
   const root = useRef(null);
 
@@ -66,13 +44,8 @@ export default function Marquee() {
     () => {
       if (prefersReducedMotion()) return;
 
-      const tracks = gsap.utils.toArray('.mq-track');
-      const tweens = tracks.map((track, i) =>
-        i % 2 === 0
-          ? gsap.fromTo(track, { xPercent: 0 }, { xPercent: -50, duration: 36, ease: 'none', repeat: -1 })
-          : gsap.fromTo(track, { xPercent: -50 }, { xPercent: 0, duration: 44, ease: 'none', repeat: -1 }),
-      );
-      const skewTargets = gsap.utils.toArray('.mq-skew');
+      const tween = gsap.fromTo('.mq-track', { xPercent: -50 }, { xPercent: 0, duration: 44, ease: 'none', repeat: -1 });
+      const skewTarget = root.current.querySelector('.mq-skew');
       const trigger = ScrollTrigger.create({ trigger: root.current, start: 'top bottom', end: 'bottom top' });
 
       let lastY = window.scrollY;
@@ -87,9 +60,9 @@ export default function Marquee() {
         if (dy !== 0) direction = dy > 0 ? 1 : -1;
         const target = direction * (1 + Math.min(Math.abs(dy) * 0.2, 4));
         speed += (target - speed) * 0.08;
-        tweens.forEach((t) => t.timeScale(speed));
+        tween.timeScale(speed);
         skew += (gsap.utils.clamp(-5, 5, -dy * 0.25) - skew) * 0.12;
-        gsap.set(skewTargets, { skewX: skew });
+        gsap.set(skewTarget, { skewX: skew });
       };
       gsap.ticker.add(tick);
       return () => gsap.ticker.remove(tick);
@@ -98,17 +71,9 @@ export default function Marquee() {
   );
 
   return (
-    <section ref={root} aria-label="Technologies I work with" className="relative overflow-hidden py-14 md:py-20">
+    <section ref={root} aria-label="Technologies I work with" className="relative overflow-hidden py-10 md:py-14">
       <p className="sr-only">{LOGOS.map((l) => l.name).join(', ')}</p>
-      <div className="-mx-4 -rotate-[1.5deg] bg-accent py-3.5 text-on-accent md:py-5" aria-hidden="true">
-        <div className="mq-skew">
-          <div className="mq-track flex w-max">
-            <PhraseRow />
-            <PhraseRow hidden />
-          </div>
-        </div>
-      </div>
-      <div className="mask-x mt-8 md:mt-10" aria-hidden="true">
+      <div className="mask-x" aria-hidden="true">
         <div className="mq-skew">
           <div className="mq-track flex w-max">
             <LogoRow />
